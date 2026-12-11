@@ -1,4 +1,4 @@
-# server.py - Med Observatoire MCP Server - Version 2.x
+# server.py - Med Observatoire MCP Server - Version ES + AR
 from mcp.server import MCPServer
 import httpx
 import feedparser
@@ -26,7 +26,7 @@ RSS_FEEDS = {
 
 @mcp.tool()
 def get_geopolitical_news(topic: str, limit: int = 10) -> str:
-    """Jib akher akhbar geopolitique. topic: morocco_spain, morocco_algeria, western_sahara, rif, ceuta_melilla, gibraltar_strait, med_security"""
+    """Trae ultimas noticias geopoliticas. topic: morocco_spain, morocco_algeria, western_sahara, rif, ceuta_melilla, gibraltar_strait, med_security"""
     query = TOPICS.get(topic, topic)
     url = f"https://api.gdeltproject.org/api/v2/doc/doc?query={query}&mode=artlist&maxrecords={limit}&format=json&sort=datedesc"
     try:
@@ -34,20 +34,20 @@ def get_geopolitical_news(topic: str, limit: int = 10) -> str:
         data = r.json()
         articles = data.get("articles", [])
         if not articles:
-            return "Makaynch akhbar daba 3la had topic f GDELT."
-        out = f"--- AKHER AKHBAR: {topic} | {datetime.now().strftime('%d/%m/%Y %H:%M')} ---\n"
+            return "No hay noticias ahora sobre este tema en GDELT."
+        out = f"--- ULTIMAS NOTICIAS: {topic} | {datetime.now().strftime('%d/%m/%Y %H:%M')} ---\n"
         for a in articles[:limit]:
-            out += f"\n• {a.get('title')}\n  Source: {a.get('domain')} | {a.get('seendate')}\n  Link: {a.get('url')}\n"
+            out += f"\n• {a.get('title')}\n  Fuente: {a.get('domain')} | {a.get('seendate')}\n  Link: {a.get('url')}\n"
         return out
     except Exception as e:
-        return f"Erreur GDELT: {e}"
+        return f"Error GDELT: {e}"
 
 @mcp.tool()
 def get_rss_news(source: str, limit: int = 8) -> str:
-    """Jib akhbar mn source. source: el_faro_ceuta, el_pais, hespress, yabiladi, le360"""
+    """Trae noticias de una fuente. source: el_faro_ceuta, el_pais, hespress, yabiladi, le360"""
     feed_url = RSS_FEEDS.get(source)
     if not feed_url:
-        return f"Source makaynch. Kaynin: {list(RSS_FEEDS.keys())}"
+        return f"Fuente no existe. Disponibles: {list(RSS_FEEDS.keys())}"
     try:
         feed = feedparser.parse(feed_url)
         out = f"--- RSS: {source} ---\n"
@@ -55,54 +55,81 @@ def get_rss_news(source: str, limit: int = 8) -> str:
             out += f"\n• {e.title}\n  {e.link}\n  {e.get('published','')}\n"
         return out
     except Exception as e:
-        return f"Erreur RSS: {e}"
+        return f"Error RSS: {e}"
 
 @mcp.tool()
 def analyze_tension(actor1: str, actor2: str, context: str) -> str:
-    """Tahlil tawattor bin jouj atraf. Ex: actor1=Maroc, actor2=Espagne, context=Entree massive Ceuta Juillet 2026"""
+    """Analisis de tension entre dos actores. Ej: actor1=Marruecos, actor2=España, context=Entrada masiva Ceuta Julio 2026. RESPONDE SIEMPRE EN ESPAÑOL + ARABE FUSHA, SIN DARIJA."""
     return f"""
-    === ANALYSE TENSION: {actor1} vs {actor2} ===
-    Contexte: {context}
-    Date: {datetime.now().strftime('%d/%m/%Y')}
-        1. CAUSES STRUCTURELLES: Histoire, Territoire, Ressources, Detroit Gibraltar
-        2. DECLENCHEUR IMMEDIAT: Chno w9a3 daba?
-        3. ACTEURS VISIBLES ET CACHES: Gouvernements, DGED, DGST/DGSN, CNI, Algerie, France, USA, UE
-        4. PRESSION INTERNE: {actor1} vs {actor2} - Chno baghi cha3b? Chno baghi nizam?
-        5. ENJEUX DETROIT: Securite maritime, NATO, Migration
-        6. MARGE DE MANOEUVRE: Dialogue possible? Mediateur? Escalade?
+    === ANALISIS TENSION: {actor1} vs {actor2} ===
+    Contexto: {context}
+    Fecha: {datetime.now().strftime('%d/%m/%Y')}
+    IDIOMA OBLIGATORIO: ESPAÑOL + ARABE FUSHA, SIN DARIJA, SIN FRANCES.
+        1. CAUSAS ESTRUCTURALES: Historia, Territorio, Recursos, Estrecho de Gibraltar
+        2. DESENCADENANTE INMEDIATO: Que paso ahora?
+        3. ACTORES VISIBLES Y OCULTOS: Gobiernos, DGED, DGST, CNI, Argelia, Francia, USA, UE
+        4. PRESION INTERNA: {actor1} vs {actor2}
+        5. ESTRECHO: Seguridad maritima, OTAN, Migracion
+        6. MARGEN DE MANIOBRA: Dialogo posible? Mediador? Escalada?
+    Al final, da el mismo analisis en ARABE FUSHA.
     """
 
 @mcp.tool()
-def predict_scenarios(crisis: str, horizon: str = "3 mois") -> str:
-    """Tawa9o3 3 scenarios l azma. Ex: crisis=Crise Maroc-Espagne Ceuta"""
+def predict_scenarios(crisis: str, horizon: str = "3 meses") -> str:
+    """Prediccion de 3 escenarios para una crisis. Ej: crisis=Crisis Marruecos-España Ceuta. RESPONDE EN ESPAÑOL + ARABE FUSHA."""
     return f"""
-    === PREDICTION - CRISE: {crisis} ===
-    Horizon: {horizon} | Date: {datetime.now().strftime('%d/%m/%Y')}
-    SCENARIO 1 - ESCALADE CONTROLEE (25%): Montee verbale, rappel ambassadeur, fermeture partielle.
-    SCENARIO 2 - STATU QUO TENDU [LE PLUS PROBABLE] (50%): Ni guerre ni paix, negociations en coulisses.
-    SCENARIO 3 - DESAMORCAGE (25%): Accord discret, visite officielle, cooperation securitaire.
-    INDICATEURS: Declarations officielles, Mouvements militaires, Medias d'Etat, Fermeture frontieres, UE/USA/ONU, Reseaux sociaux Rif/Sahara/Ceuta.
+    === PREDICCION - CRISIS: {crisis} ===
+    Horizonte: {horizon} | Fecha: {datetime.now().strftime('%d/%m/%Y')}
+    IDIOMA OBLIGATORIO: ESPAÑOL + ARABE FUSHA, SIN DARIJA.
+    ESCENARIO 1 - ESCALADA CONTROLADA (25%): Subida verbal, llamada a embajador, cierre parcial.
+    ESCENARIO 2 - STATU QUO TENSO [EL MAS PROBABLE] (50%): Ni guerra ni paz, negociaciones en secreto.
+    ESCENARIO 3 - DESACTIVACION (25%): Acuerdo discreto, visita oficial, cooperacion en seguridad.
+    INDICADORES: Declaraciones oficiales, Movimientos militares, Medios estatales, Cierre fronteras, UE/USA/ONU, Redes sociales Rif/Sahara/Ceuta.
+    Al final, repite en ARABE FUSHA.
     """
 
 @mcp.tool()
 def daily_briefing_med() -> str:
-    """Briefing sabah l Med Observatoire"""
+    """Briefing de la mañana para Med Observatoire. TODO EN ESPAÑOL + ARABE FUSHA."""
     return """
-    Pour faire le briefing du jour:
-        1. Appelle get_geopolitical_news pour: morocco_spain, morocco_algeria, western_sahara, rif, ceuta_melilla, gibraltar_strait
-        2. Appelle get_rss_news pour: el_faro_ceuta, hespress
-        3. Fais une synthese: CE QUI S'EST PASSE / POURQUOI C'EST IMPORTANT / CE QUI POURRAIT ARRIVER
-        4. Termine par une phrase pour Instagram @medobservatoire, en Darija + Francais, neutre et sourcee.
-        5. Donne un score de tension /10 pour chaque dossier.
+    Para hacer el briefing del dia:
+        1. Llama a get_geopolitical_news para: morocco_spain, morocco_algeria, western_sahara, rif, ceuta_melilla, gibraltar_strait
+        2. Llama a get_rss_news para: el_faro_ceuta, hespress
+        3. Haz sintesis: QUE PASO / POR QUE ES IMPORTANTE / QUE PUEDE PASAR
+        4. Termina con un post Instagram para @medobservatoire, en ESPAÑOL + ARABE FUSHA UNICAMENTE, SIN DARIJA, SIN FRANCES, neutro y con fuentes.
+    Estructura del post:
+    🇪🇸 ESPAÑOL: Titulo + 3 puntos + Hashtags
+    🇲🇦 العربية: العنوان + 3 نقاط + هاشتاغات
+        5. Da un score de tension /10 para cada dossier.
     """
 
 @mcp.tool()
 def tension_score(dossier: str) -> str:
-    """Score tawattor 1-10. dossier: morocco_spain, morocco_algeria, western_sahara, rif, ceuta_melilla"""
+    """Score de tension 1-10. dossier: morocco_spain, morocco_algeria, western_sahara, rif, ceuta_melilla. RESPONDE EN ESPAÑOL + ARABE FUSHA."""
     return f"""
-    Pour calculer le score pour {dossier}:
-    1-3: Calme, 4-6: Tension verbale, 7-8: Crise diplomatique, 9-10: Rupture / risque militaire.
-    Donne le score + 3 raisons + 1 indicateur a suivre demain.
+    Para calcular el score para {dossier}:
+    1-3: Calma, 4-6: Tension verbal, 7-8: Crisis diplomatica, 9-10: Ruptura / riesgo militar.
+    Da el score + 3 razones + 1 indicador a seguir mañana.
+    TODO EN ESPAÑOL + ARABE FUSHA, SIN DARIJA.
+    """
+
+@mcp.tool()
+def instagram_post(topic: str) -> str:
+    """Genera un post Instagram listo para publicar sobre un tema. Ej: topic=Ceuta. SIEMPRE EN ESPAÑOL + ARABE FUSHA."""
+    return f"""
+    Genera un post Instagram para @medobservatoire sobre: {topic}
+    REGLAS OBLIGATORIAS:
+        - Solo ESPAÑOL + ARABE FUSHA, prohibido Darija, prohibido Frances
+        - Neutro, con fuentes, sin propaganda
+        - Formato:
+    🇪🇸 TITULO EN ESPAÑOL
+    Texto corto en español, 3 datos clave.
+    Hashtags en español: #Ceuta #Marruecos #España #Estrecho #Mediterraneo #MedObservatoire
+    ---
+    🇲🇦 العنوان بالعربية
+    نص قصير بالعربية الفصحى، 3 معلومات أساسية.
+    هاشتاغات بالعربية: #سبتة #المغرب #إسبانيا #مضيق_جبل_طارق #المتوسط #مرصد_المتوسط
+        - Al final: Fuente: GDELT / RSS
     """
 
 if __name__ == "__main__":
