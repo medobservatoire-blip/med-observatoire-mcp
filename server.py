@@ -1,10 +1,10 @@
-# server.py - Med Observatoire MCP Server
-from mcp.server.fastmcp import FastMCP
+# server.py - Med Observatoire MCP Server - Version 2.x
+from mcp.server import MCPServer
 import httpx
 import feedparser
 from datetime import datetime
 
-mcp = FastMCP("med-observatoire")
+mcp = MCPServer("med-observatoire")
 
 TOPICS = {
     "morocco_spain": "Morocco Spain Ceuta Melilla diplomatic crisis",
@@ -64,12 +64,12 @@ def analyze_tension(actor1: str, actor2: str, context: str) -> str:
     === ANALYSE TENSION: {actor1} vs {actor2} ===
     Contexte: {context}
     Date: {datetime.now().strftime('%d/%m/%Y')}
-    1. CAUSES STRUCTURELLES: Histoire, Territoire, Ressources, Detroit Gibraltar
-    2. DECLENCHEUR IMMEDIAT: Chno w9a3 daba?
-    3. ACTEURS VISIBLES ET CACHES: Gouvernements, DGED, DGST/DGSN, CNI, Algerie, France, USA, UE
-    4. PRESSION INTERNE: {actor1} vs {actor2} - Chno baghi cha3b? Chno baghi nizam?
-    5. ENJEUX DETROIT: Securite maritime, NATO, Migration
-    6. MARGE DE MANOEUVRE: Dialogue possible? Mediateur? Escalade?
+        1. CAUSES STRUCTURELLES: Histoire, Territoire, Ressources, Detroit Gibraltar
+        2. DECLENCHEUR IMMEDIAT: Chno w9a3 daba?
+        3. ACTEURS VISIBLES ET CACHES: Gouvernements, DGED, DGST/DGSN, CNI, Algerie, France, USA, UE
+        4. PRESSION INTERNE: {actor1} vs {actor2} - Chno baghi cha3b? Chno baghi nizam?
+        5. ENJEUX DETROIT: Securite maritime, NATO, Migration
+        6. MARGE DE MANOEUVRE: Dialogue possible? Mediateur? Escalade?
     """
 
 @mcp.tool()
@@ -89,11 +89,11 @@ def daily_briefing_med() -> str:
     """Briefing sabah l Med Observatoire"""
     return """
     Pour faire le briefing du jour:
-    1. Appelle get_geopolitical_news pour: morocco_spain, morocco_algeria, western_sahara, rif, ceuta_melilla, gibraltar_strait
-    2. Appelle get_rss_news pour: el_faro_ceuta, hespress
-    3. Fais une synthese: CE QUI S'EST PASSE / POURQUOI C'EST IMPORTANT / CE QUI POURRAIT ARRIVER
-    4. Termine par une phrase pour Instagram @medobservatoire, en Darija + Francais, neutre et sourcee.
-    5. Donne un score de tension /10 pour chaque dossier.
+        1. Appelle get_geopolitical_news pour: morocco_spain, morocco_algeria, western_sahara, rif, ceuta_melilla, gibraltar_strait
+        2. Appelle get_rss_news pour: el_faro_ceuta, hespress
+        3. Fais une synthese: CE QUI S'EST PASSE / POURQUOI C'EST IMPORTANT / CE QUI POURRAIT ARRIVER
+        4. Termine par une phrase pour Instagram @medobservatoire, en Darija + Francais, neutre et sourcee.
+        5. Donne un score de tension /10 pour chaque dossier.
     """
 
 @mcp.tool()
